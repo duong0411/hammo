@@ -1,0 +1,18 @@
+{
+  "name": "hammo-auth-backend",
+  "version": "1.0.0",
+  "description": "Dockerized Authentication & Device Config API for HamMo LoRa Mine Safety",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^6.9.16",
+    "pg": "^8.13.1"
+  }
+}
