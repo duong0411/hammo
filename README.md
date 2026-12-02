@@ -71,16 +71,20 @@ Mặc định API lắng nghe tại cổng **`8095`** (`http://localhost:8095`).
 
 ## 3. Chạy & Cấu hình Flutter App (`mobile/`)
 
+Mặc định app kết nối sẵn tới **MongoDB Docker + Cloudflare Tunnel** tại:
+- **API Base URL mặc định**: `https://duynguyen.io.vn` (`/api/auth/register`, `/api/auth/login`, `/api/auth/reset-password`, `/api/auth/profile`, `/api/auth/chip-id`)
+- **MQTT WSS mặc định**: `wss://mqtt.duynguyen.io.vn/mqtt`
+
 ```bash
 cd mobile
 flutter pub get
 flutter analyze
 flutter test
-flutter run --dart-define=API_BASE=http://10.0.2.2:8095
+flutter run
 ```
 
-- **Android Emulator**: `http://10.0.2.2:8095` (mặc định)
-- **Điện thoại thật cùng Wi-Fi**: Nhấn biểu tượng máy chủ ở góc trên phải màn hình Đăng nhập (hoặc vào **Cài đặt**) để nhập IP LAN máy chạy Docker, ví dụ `http://192.168.1.10:8095` hoặc domain HTTPS.
+Nếu muốn trỏ sang backend Docker tự host trong `backend/`:
+- Chạy `flutter run --dart-define=API_BASE=http://10.0.2.2:8095` (Android Emulator) hoặc `http://<IP_LAN>:8095` (điện thoại thật), hoặc đổi trực tiếp trên màn hình **Đăng nhập** (biểu tượng server góc trên phải) / màn hình **Cài đặt**.
 - Có thể cấu hình compile-time bằng `--dart-define=API_BASE=...`, `--dart-define=CHIP_ID=hammo`, `--dart-define=MQTT_USER=...`, `--dart-define=MQTT_PASS=...`.
 
 ---

@@ -29,8 +29,8 @@ class AuthScaffold extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Android Emulator dùng http://10.0.2.2:8095\n'
-              'Điện thoại thật dùng IP LAN máy chủ (vd http://192.168.1.10:8095) hoặc domain HTTPS.',
+              'Mặc định dùng https://duynguyen.io.vn (MongoDB Docker + Cloudflare Tunnel có sẵn).\n'
+              'Hoặc nhập URL backend Docker tự host (vd http://10.0.2.2:8095 hoặc IP LAN).',
               style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
             ),
             const SizedBox(height: 12),

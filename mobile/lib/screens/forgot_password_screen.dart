@@ -17,7 +17,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _codeCtrl = TextEditingController();
   final _newPassCtrl = TextEditingController();
 
-  bool _codeSent = false;
+  bool _stepTwo = false;
+  bool _requiresOtp = true;
   bool _loading = false;
   String? _error;
   String? _info;
@@ -31,10 +32,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     super.dispose();
   }
 
-  Future<void> _requestCode() async {
-    final email = _emailCtrl.text.trim();
-    if (!email.contains('@')) {
-      setState(() => _error = 'Vui lòng nhập email hợp lệ');
+  Future<void> _requestReset() async {
+    final input = _emailCtrl.text.trim();
+    if (input.isEmpty) {
+      setState(() => _error = 'Vui lòng nhập email hoặc số điện thoại');
       return;
     }
     setState(() {
@@ -45,11 +46,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     });
     try {
       final res =
-          await context.read<AuthService>().requestPasswordReset(email);
+          await context.read<AuthService>().requestPasswordReset(input);
       if (mounted) {
         setState(() {
-          _codeSent = true;
-          _info = '${res.message} (hiệu lực ${res.expiresInMinutes} phút)';
+          _stepTwo = true;
+          _requiresOtp = res.requiresOtp;
+          _info = res.requiresOtp
+              ? '${res.message} (hiệu lực ${res.expiresInMinutes} phút)'
+              : res.message;
           _devCodeHint = res.devResetCode;
         });
       }
@@ -65,10 +69,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Future<void> _resetPassword() async {
-    if (_codeCtrl.text.trim().isEmpty || _newPassCtrl.text.length < 6) {
-      setState(
-        () => _error = 'Nhập mã xác nhận và mật khẩu mới tối thiểu 6 ký tự',
-      );
+    if (_requiresOtp && _codeCtrl.text.trim().isEmpty) {
+      setState(() => _error = 'Vui lòng nhập mã xác nhận');
+      return;
+    }
+    if (_newPassCtrl.text.length < 6) {
+      setState(() => _error = 'Mật khẩu mới tối thiểu 6 ký tự');
       return;
     }
     setState(() {
@@ -78,7 +84,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     try {
       await context.read<AuthService>().resetPassword(
             email: _emailCtrl.text,
-            code: _codeCtrl.text,
+            code: _requiresOtp ? _codeCtrl.text : '',
             newPassword: _newPassCtrl.text,
           );
       if (mounted) {
@@ -104,30 +110,32 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       title: 'Khôi phục mật khẩu',
-      subtitle: 'Nhận mã OTP 6 số qua SMTP hoặc log container Docker',
+      subtitle: 'Hỗ trợ cả MongoDB tunnel (Email/SĐT) và Docker Auth OTP',
       onApiEdited: () => setState(() {}),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TextField(
             controller: _emailCtrl,
-            enabled: !_codeSent,
+            enabled: !_stepTwo,
             keyboardType: TextInputType.emailAddress,
             decoration: const InputDecoration(
-              labelText: 'Email đã đăng ký',
+              labelText: 'Email hoặc Số điện thoại đã đăng ký',
               prefixIcon: Icon(Icons.email_outlined),
             ),
           ),
-          if (_codeSent) ...[
-            const SizedBox(height: 12),
-            TextField(
-              controller: _codeCtrl,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Mã xác nhận (6 chữ số)',
-                prefixIcon: Icon(Icons.pin_outlined),
+          if (_stepTwo) ...[
+            if (_requiresOtp) ...[
+              const SizedBox(height: 12),
+              TextField(
+                controller: _codeCtrl,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Mã xác nhận (6 chữ số)',
+                  prefixIcon: Icon(Icons.pin_outlined),
+                ),
               ),
-            ),
+            ],
             const SizedBox(height: 12),
             TextField(
               controller: _newPassCtrl,
@@ -179,7 +187,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           const SizedBox(height: 18),
           ElevatedButton(
             onPressed:
-                _loading ? null : (_codeSent ? _resetPassword : _requestCode),
+                _loading ? null : (_stepTwo ? _resetPassword : _requestReset),
             child: _loading
                 ? const SizedBox(
                     height: 20,
@@ -189,7 +197,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       color: Colors.black,
                     ),
                   )
-                : Text(_codeSent ? 'Đặt lại mật khẩu' : 'Gửi mã xác nhận'),
+                : Text(_stepTwo ? 'Đặt lại mật khẩu' : 'Tiếp tục'),
           ),
           const SizedBox(height: 8),
           TextButton(

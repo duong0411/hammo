@@ -66,11 +66,13 @@ class _LoginScreenState extends State<LoginScreen> {
               controller: _emailCtrl,
               keyboardType: TextInputType.emailAddress,
               decoration: const InputDecoration(
-                labelText: 'Email',
-                prefixIcon: Icon(Icons.email_outlined),
+                labelText: 'Email hoặc Số điện thoại',
+                prefixIcon: Icon(Icons.person_outline),
               ),
               validator: (v) {
-                if (v == null || !v.contains('@')) return 'Email không hợp lệ';
+                if (v == null || v.trim().length < 3) {
+                  return 'Vui lòng nhập email hoặc số điện thoại';
+                }
                 return null;
               },
             ),

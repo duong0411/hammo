@@ -1,5 +1,5 @@
 class UserModel {
-  final int id;
+  final String id;
   final String name;
   final String email;
   final String phone;
@@ -14,12 +14,12 @@ class UserModel {
   });
 
   factory UserModel.fromJson(Map<String, dynamic> j) => UserModel(
-        id: (j['id'] as num?)?.toInt() ?? 0,
-        name: j['name']?.toString() ?? '',
-        email: j['email']?.toString() ?? '',
-        phone: j['phone']?.toString() ?? '',
-        chipId: (j['chipId']?.toString().trim().isNotEmpty ?? false)
-            ? j['chipId'].toString().trim()
+        id: '${j['id'] ?? j['_id'] ?? ''}',
+        name: '${j['name'] ?? ''}',
+        email: '${j['email'] ?? ''}',
+        phone: '${j['phone'] ?? ''}',
+        chipId: ('${j['chipId'] ?? ''}'.trim().isNotEmpty)
+            ? '${j['chipId']}'.trim()
             : 'hammo',
       );
 

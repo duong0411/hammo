@@ -12,11 +12,13 @@ class ForgotPasswordResult {
   final String message;
   final int expiresInMinutes;
   final String? devResetCode;
+  final bool requiresOtp;
 
   const ForgotPasswordResult({
     required this.message,
     required this.expiresInMinutes,
     this.devResetCode,
+    this.requiresOtp = true,
   });
 }
 
@@ -167,6 +169,15 @@ class AuthService extends ChangeNotifier {
         )
         .timeout(const Duration(seconds: 12));
 
+    // alot-backend (https://duynguyen.io.vn) không có /forgot-password mà reset trực tiếp qua /reset-password
+    if (res.statusCode == 404) {
+      return const ForgotPasswordResult(
+        message: 'Nhập mật khẩu mới cho tài khoản của bạn',
+        expiresInMinutes: 15,
+        requiresOtp: false,
+      );
+    }
+
     final body = _decodeJson(res.body);
     if (res.statusCode != 200 || body['success'] != true) {
       throw Exception(body['message'] ?? 'Không tạo được mã khôi phục');
@@ -176,23 +187,25 @@ class AuthService extends ChangeNotifier {
       message: body['message']?.toString() ?? 'Đã gửi mã xác nhận',
       expiresInMinutes: (data['expiresInMinutes'] as num?)?.toInt() ?? 15,
       devResetCode: data['devResetCode']?.toString(),
+      requiresOtp: true,
     );
   }
 
   Future<void> resetPassword({
     required String email,
-    required String code,
+    String code = '',
     required String newPassword,
   }) async {
+    final payload = <String, dynamic>{
+      'email': email.trim(),
+      'newPassword': newPassword,
+      if (code.trim().isNotEmpty) 'code': code.trim(),
+    };
     final res = await http
         .post(
           _uri('/api/auth/reset-password'),
           headers: _headers(),
-          body: jsonEncode({
-            'email': email.trim(),
-            'code': code.trim(),
-            'newPassword': newPassword,
-          }),
+          body: jsonEncode(payload),
         )
         .timeout(const Duration(seconds: 12));
 

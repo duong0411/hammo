@@ -203,7 +203,7 @@ app.post('/api/auth/login', async (req, res) => {
   }
 });
 
-app.get('/api/auth/me', authRequired, async (req, res) => {
+async function getProfileHandler(req, res) {
   try {
     const result = await pool.query(
       'SELECT id, name, email, phone, chip_id, created_at FROM users WHERE id = $1',
@@ -226,7 +226,10 @@ app.get('/api/auth/me', authRequired, async (req, res) => {
       message: 'Lỗi máy chủ',
     });
   }
-});
+}
+
+app.get('/api/auth/me', authRequired, getProfileHandler);
+app.get('/api/auth/profile', authRequired, getProfileHandler);
 
 app.put('/api/auth/chip-id', authRequired, async (req, res) => {
   try {

@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AppConfig {
   static const String defaultApiBase = String.fromEnvironment(
     'API_BASE',
-    defaultValue: 'http://10.0.2.2:8095',
+    defaultValue: 'https://duynguyen.io.vn',
   );
 
   static const String defaultMqttHost = 'mqtt.duynguyen.io.vn';
